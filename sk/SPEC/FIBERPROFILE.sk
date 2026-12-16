@@ -1,20 +1,22 @@
 #**********************************************************************
-# FIBERPROFILE
-#  Obtain fiber profile data
+# FIBERPROFILE_W_ARC.sk
+#  usage FIBERPROFILE_W_ARC RES=LOW ARC=YES GROUP=1
 #**********************************************************************
 
 :Header
     SCRIPT_AUTHOR=Takagi,Arai,Passegger
     SCRIPT_CREATED=2024.08.24
-    SCRIPT_UPDATE=2025.05.19,2026.01.19,2026.07.05, 2026.07.18, 2026.08.31
+    SCRIPT_UPDATE=2025.05.19,2026.01.19,2026.07.05, 2026.07.18, 2026.08.31, 2026.11.01
     OBE_ID=PFS
     OBE_MODE=SPEC
-    COMMAND=FIBERPROFILE
+    COMMAND=FIBERPROFILE_W_ARC
 
 :Parameter
 
     RES=NOP
     *RES="LOW,MED"
+    ARC=NO
+    *ARC="YES,NO"
     GROUP=NOP
 	*GROUP="1,2,3,4"
 
@@ -63,9 +65,13 @@
         EXEC PFS PFSCMD ACTOR="iic" CMD='sps rdaMove med' TIMELIM=180;
     *ENDIF
 
+    # ARC (added on 26-10.29) 
+    *IF $ARC == "YES"
+        EXEC OBS Set_Message Instrument_name=PFS obsinfo1="FIBER PROFILE" obsinfo2=clear obsinfo3="Taking arc (Ne 5s)" obsinfo4=clear obsinfo5=clear,
+        *SUB GETARC OBE_ID=PFS OBE_MODE=SPEC CAMERA="all" NE=5.0 CHECKHOME=NO
+    *ENDIF
 
     # slit start
-
     EXEC PFS PFSCMD ACTOR="sps" CMD='slit start fullInit' TIMELIM=120;
     #EXEC PFS PFSCMD ACTOR="sps" CMD='slit start fullInit specNum=1,2,3' TIMELIM=120;
     #EXEC PFS PFSCMD ACTOR="sps" CMD='slit start fullInit cam=1,2,3' TIMELIM=120;
@@ -93,9 +99,14 @@
     EXEC PFS PFSCMD ACTOR="iic" CMD="fiberProfiles pixelRange=-0.4,0.4,0.2 halogen=25 name=MOD4_group$GROUP groupId=@GROUP_ID @cmdopt" TIMELIM=3000;
 
     # slit stop
-
     EXEC PFS PFSCMD ACTOR="sps" CMD='slit stop' TIMELIM=120;
     #EXEC PFS PFSCMD ACTOR="sps" CMD='slit stop specNum=1,2,3' TIMELIM=120;
+
+    # ARC (added on 26-10.29) 
+    *IF $ARC == "YES"
+        EXEC OBS Set_Message Instrument_name=PFS obsinfo1="FIBER PROFILE" obsinfo2=clear obsinfo3="Taking arc (Ne 5s)" obsinfo4=clear obsinfo5=clear,
+        *SUB GETARC OBE_ID=PFS OBE_MODE=SPEC CAMERA="all" NE=5.0 CHECKHOME=NO
+    *ENDIF
 
     ## move grating if needed
     *IF $RES == "MED"
