@@ -30,7 +30,9 @@
         Script_Update=2026.05.08 # Corrention for COBRA=REDO. It can now be used to redo the cobra convergence. (need a test)
         Script_Update=2026.05.18 # Added displaying feature of Rot_stop and EL_stop after the rotator handling parallel to the telescope slewing (Arai) 
         Script_Update=2026.08.31 # renamed to SETUPFIELD.sk to use Run30
-
+        Script_Update=2026.11.03 # added "shortExpOff" option in the convergence command. By default, it use 0.8-sec exposure for the first a couple of images. (Arai)
+        Script_Update=2026.11.03 # added "CMD='sps waitForSequenceCompletion' TIMELIM=120" command to wait for the previous iic background command to be completed before starting cobra convergence. (Arai)
+        Script_Update=2026.11.08 # modified to non-COS of the submode in the CORRECT_PFS command. (Arai)        
 
 :Parameter
     # we default to the last position sent by PFS if the command is repeated
@@ -267,6 +269,11 @@ ENDIF
 
 # Cobra convergence #############################################
 
+#Wait iic background command and only return when the entire sequence. (added on 2026.11.03, command is the same as in GETOBJECT.sk)
+EXEC OBS Set_Message Instrument_name=PFS obsinfo3="Checking/Waiting previous process was done..." ,
+EXEC PFS PFSCMD ACTOR="iic" CMD='sps waitForSequenceCompletion' TIMELIM=120 ; 
+
+
 *IF "$COBRA"=="YES"
     *SET TIMELIM = 420
     # wait for both slewing and cobra home to be completed before starting cobra convergence
@@ -305,7 +312,7 @@ ENDIF
     EXEC OBS SOUND SELECT=LAUNCHER_COMPLETE Volume=64 ,
     
 	## Cobra configuration (modified for Eng24, Sep 12, 2025)
-	EXEC pfs pfscmd actor="iic" cmd='moveToPfsDesign exptime=4.8 nIteration=$CC_NITERATION_REDO tolerance=$TOLERANCE name=$CONVNAME' timelim=$TIMELIM;
+	EXEC pfs pfscmd actor="iic" cmd='moveToPfsDesign exptime=4.8 nIteration=$CC_NITERATION_REDO tolerance=$TOLERANCE shortExpOff name=$CONVNAME' timelim=$TIMELIM;
 
     # load parameters from pfsDesign for REDU option
     asn RA=(!PFS.DESIGN.RA) 
@@ -423,9 +430,9 @@ IF "$AG" == "ON"
     #EXEC pfs pfscmd actor="iic" cmd="acquireField exptime=3000 fit_dScale=no fit_dInR=yes" TIMELIM=180;
     Exec OBS Set_Message Instrument_Name=PFS ObsInfo3="Acquire Field: Done." ;
 
-    # Apply AG correction (RA and DEC)
+    # Apply AG correction (RA and DEC): changed to NOCOS of the submode in the CORRECT_PFS command (261108)
     Exec OBS Set_Message Instrument_Name=PFS ObsInfo3="Applying RADEC AG errors..." , 
-    *SUB CORRECT_PFS OBE_ID=COMMON OBE_MODE=CMDTEST MODE=RADEC SUBMODE=COS DELTA_RA=!PFS.AG.ERR.RA_ERR DELTA_DEC=!PFS.AG.ERR.DEC_ERR ;
+    *SUB CORRECT_PFS OBE_ID=COMMON OBE_MODE=CMDTEST MODE=RADEC SUBMODE=NOCOS DELTA_RA=!PFS.AG.ERR.RA_ERR DELTA_DEC=!PFS.AG.ERR.DEC_ERR ;
     Exec OBS Set_Message Instrument_Name=PFS ObsInfo3="Applying RADEC AG errors... Done." , 
 
     Exec OBS SLEEP SLEEP_TIME=3 ;

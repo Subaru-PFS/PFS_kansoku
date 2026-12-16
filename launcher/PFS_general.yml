@@ -73,10 +73,7 @@ launchers:
 
     -
         label: "Stop IIC seq."
-        cmd  : IIC_SEQ_ABORT OBE_ID=PFS OBE_MODE=SPEC SAVE=$VAL01
-        params:
-            - {name: VAL01, type: LIST, values: ["TRUE", "FALSE"],
-                label: save }
+        cmd  : IIC_SEQ_ABORT OBE_ID=PFS OBE_MODE=SPEC
 
     - sep
 #
@@ -145,7 +142,10 @@ launchers:
         params:
             - [ VAL01, INPUT, 6, nop, "Az" ]
             - [ VAL02, INPUT, 6, nop, "El" ]
+    - 
 
+        label: "Proposal ID (w EngID)"
+        cmd  : PROPID OBE_ID=PFS OBE_MODE=SPEC
     - 
 
         label: "Shutdown PFS obs.(w EngID)"

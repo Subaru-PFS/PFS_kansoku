@@ -109,6 +109,20 @@ launchers:
         cmd  : ROTCORRECTIONLOOP_STOP OBE_ID=PFS OBE_MODE=SPEC
 
     - sep
+    
+    -
+        label: "Stop SpS Exp."
+        cmd  : PFS_SPS_ABORT OBE_ID=PFS OBE_MODE=SPEC_ENG SAVE=$VAL01
+        params:
+            - {name: VAL01, type: LIST, values: ["TRUE", "FALSE"],
+                label: save }
+
+    -
+        label: "Stop IIC seq."
+        cmd  : IIC_SEQ_ABORT OBE_ID=PFS OBE_MODE=SPEC
+
+    - sep
+
 
     -
         label : "Reconf. AG Param."

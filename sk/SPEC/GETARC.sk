@@ -1,12 +1,15 @@
 #**********************************************************************
-# GETSPSFLAT
-#  Take FLAT (with PFI Lamps) with SPS
+# GETARC.sk
+#  Take ARC (with PFI Lamps) with SpS
 #  Basically created from PFS_SPS_EXPOSURE.sk
+# example:
+# GETARC OBE_ID=PFS OBE_MODE=SPEC CAMERA="all" NE=5.0 CHECKHOME=NO
+# *SUB GETARC OBE_ID=PFS OBE_MODE=SPEC CAMERA="all" NE=5.0 CHECKHOME=NO
 #**********************************************************************
 
 :Header
-    SCRIPT_AUTHOR=Takagi, Koshida, Moritani
-    SCRIPT_UPDATE=2023.10.09
+    SCRIPT_AUTHOR=Takagi, Koshida, Moritani, Arai
+    SCRIPT_UPDATE=2023.10.09, 2026.10.29
     OBE_ID=PFS
     OBE_MODE=SPEC
     COMMAND=GETARC
@@ -33,6 +36,10 @@
     NE=0.0
     KR=0.0
 
+    # Show the pop-up to confirm cobras are at HOME (YES) or skip it (NO)
+    CHECKHOME=YES
+    *CHECKHOME="YES,NO"
+
 :Command
 
 :start
@@ -42,8 +49,10 @@
     # assign GroupID
     *SET GROUP_ID=!PFS.GROUPID.ID
 
-    # Check cobra is home?
-    *SUB CHECKCOBRAISHOME OBE_ID=PFS OBE_MODE=SPEC
+    # Check cobra is home? (skip with CHECKHOME=NO)
+    *IF $CHECKHOME == "YES"
+        *SUB CHECKCOBRAISHOME OBE_ID=PFS OBE_MODE=SPEC
+    *ENDIF
 
     EXEC OBS Set_Message Instrument_name=PFS obsinfo1=clear obsinfo1="GETARC" obsinfo2=clear obsinfo3="preparing/wiping..." obsinfo4=clear obsinfo5=clear;
     
@@ -108,12 +117,12 @@
 
 
     # Set time limits for commands
-    *SET TIMELIM     = ($EXPTIME + 60) 
+    *SET TIMELIM     = ($EXPTIME + 80) 
 
     *IF ($HGCD) > (0.0)
-        *SET TIMELIM_SEQ = 260 + ($EXPTIME + 80) * $NFRAME
+        *SET TIMELIM_SEQ = 260 + ($EXPTIME + 100) * $NFRAME
     *ELSE
-        *SET TIMELIM_SEQ = 60 + ($EXPTIME + 85) * $NFRAME
+        *SET TIMELIM_SEQ = 60 + ($EXPTIME + 105) * $NFRAME
     *ENDIF
 
 
