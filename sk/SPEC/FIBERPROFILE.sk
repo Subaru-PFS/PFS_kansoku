@@ -2,6 +2,8 @@
 # FIBERPROFILE.sk
 # usage w/o arc lamp:  FIBERPROFILE RES=LOW GROUP=1
 # usage with arc lamp: FIBERPROFILE RES=LOW ARC=YES GROUP=1
+# usage with dotRoach: FIBERPROFILE RES=LOW GROUP=1 ROACH=DOT   (default: ROACH=FAST)
+# GROUP is required (1-4). Without GROUP, an error message is shown and nothing is run.
 #**********************************************************************
 
 :Header
@@ -20,6 +22,8 @@
     *ARC="YES,NO"
     GROUP=NOP
 	*GROUP="1,2,3,4"
+    ROACH=FAST
+    *ROACH="FAST,DOT"
 
 :Command
 
@@ -45,7 +49,22 @@
         asn cmdopt = ""
     ENDIF
 
+    # check parameters (GROUP is required, ROACH must be FAST or DOT)
+    asn paramok = "YES"
+    asn errgroup = ""
+    asn errroach = ""
+    IF "$GROUP" == "NOP"
+        asn paramok = "NO"
+        asn errgroup = "GROUP is not specified (1,2,3,4)"
+    ENDIF
+    IF "$ROACH" != "FAST" AND "$ROACH" != "DOT"
+        asn paramok = "NO"
+        asn errroach = "ROACH=$ROACH is invalid (FAST or DOT)"
+    ENDIF
+
 :main_start
+
+*IF @paramok == "YES"
 
     # FiberProfiles Dark ----------------------------------
 
@@ -55,10 +74,15 @@
     EXEC OBS Set_Message Instrument_name=PFS obsinfo1="FIBER PROFILE" obsinfo2=clear obsinfo3="Moving the grating to LOW for dotRoach" obsinfo4="" obsinfo5=clear,
     exec pfs pfscmd actor="iic" cmd="sps rdaMove low"  TIMELIM=180 ;
 
-    # move all cobras behind the dot
-    asn timedot = !PFS.TIME
-    EXEC OBS Set_Message Instrument_name=PFS obsinfo1="FIBER PROFILE" obsinfo2=clear obsinfo3="Moving all cobras behind the dot (30 min)..." obsinfo4="starting time: @timedot" obsinfo5=clear,
-    EXEC PFS PFSCMD ACTOR="iic" CMD='dotRoach exptime=12 cam=r1,r2,r3,r4 mode=safe maskFile=moveAll' TIMELIM=2500;
+    # move all cobras behind the dot (ROACH=DOT) or run fastRoach (ROACH=FAST, default)
+    asn timeroach = !PFS.TIME
+    *IF "$ROACH" == "FAST"
+        EXEC OBS Set_Message Instrument_name=PFS obsinfo1="FIBER PROFILE" obsinfo2=clear obsinfo3="Running fastRoach postFrame (5 min)..." obsinfo4="starting time: @timeroach" obsinfo5=clear,
+        EXEC PFS PFSCMD ACTOR="iic" CMD='fastRoach postFrame' TIMELIM=1200;
+    *ELIF "$ROACH" == "DOT"
+        EXEC OBS Set_Message Instrument_name=PFS obsinfo1="FIBER PROFILE" obsinfo2=clear obsinfo3="Moving all cobras behind the dot (30 min)..." obsinfo4="starting time: @timeroach" obsinfo5=clear,
+        EXEC PFS PFSCMD ACTOR="iic" CMD='dotRoach exptime=12 cam=r1,r2,r3,r4 mode=safe maskFile=moveAll' TIMELIM=2500;
+    *ENDIF
 
    ## move grating if needed
     *IF $RES == "MED"
@@ -114,6 +138,11 @@
         EXEC OBS Set_Message Instrument_name=PFS obsinfo1="FIBER PROFILE" obsinfo2=clear obsinfo3="Moving the grating..." obsinfo4=clear obsinfo5=clear,
         EXEC PFS PFSCMD ACTOR="iic" CMD='sps rdaMove low' TIMELIM=180;
     *ENDIF
+
+*ELSE
+    EXEC OBS SOUND SELECT=PFS_CRITICALALERT Volume=64 ,
+    EXEC OBS Set_Message Instrument_name=PFS obsinfo1="FIBER PROFILE" obsinfo2="ERROR: invalid parameter. Nothing was run." obsinfo3=@errgroup obsinfo4=@errroach obsinfo5="Usage: FIBERPROFILE RES=LOW GROUP=1 [ROACH=FAST|DOT]" ,
+*ENDIF
 
 :main_end
 
