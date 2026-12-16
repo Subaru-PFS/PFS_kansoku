@@ -1,15 +1,16 @@
 #**********************************************************************
-# FIBERPROFILE_W_ARC.sk
-#  usage FIBERPROFILE_W_ARC RES=LOW ARC=YES GROUP=1
+# FIBERPROFILE.sk
+# usage w/o arc lamp:  FIBERPROFILE RES=LOW GROUP=1
+# usage with arc lamp: FIBERPROFILE RES=LOW ARC=YES GROUP=1
 #**********************************************************************
 
 :Header
     SCRIPT_AUTHOR=Takagi,Arai,Passegger
     SCRIPT_CREATED=2024.08.24
-    SCRIPT_UPDATE=2025.05.19,2026.01.19,2026.07.05, 2026.07.18, 2026.08.31, 2026.11.01
+    SCRIPT_UPDATE=2025.05.19,2026.01.19,2026.07.05, 2026.07.18, 2026.08.31, 2026.11.01, 2026.12.15
     OBE_ID=PFS
     OBE_MODE=SPEC
-    COMMAND=FIBERPROFILE_W_ARC
+    COMMAND=FIBERPROFILE
 
 :Parameter
 
